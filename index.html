@@ -296,7 +296,7 @@ document.getElementById("backLeave").addEventListener("click", (event) => {
   event.preventDefault();
   allowBrowserBack = true;
   backOverlay.style.display = "none";
-  history.back();
+  history.go(-2);
 });
 
 // Startseite
