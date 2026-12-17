@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ceren_Oks</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #fff;
+  color: #111;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+h1 {
+  text-align: center;
+  margin: 35px 0 10px;
+  font-size: 30px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #777;
+}
+
+#wall {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+}
+
+.ok {
+  border: 1px solid #ddd;
+  background: #f7f7f7;
+  border-radius: 9px;
+  padding: 13px 22px;
+  font-size: 18px;
+  font-weight: bold;
+  box-shadow: 0 3px 8px #0001;
+}
+
+#close {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  width: 45px;
+  height: 45px;
+  border: 0;
+  border-radius: 50%;
+  background: #111;
+  color: white;
+  font-size: 25px;
+  z-index: 5;
+  cursor: pointer;
+}
+
+#overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+#popup {
+  background: white;
+  width: 100%;
+  max-width: 430px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  padding: 25px;
+  text-align: center;
+  box-shadow: 0 15px 50px #0005;
+  animation: appear .25s ease;
+}
+
+@keyframes appear {
+  from { transform: scale(.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+#popupContent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.popupOK {
+  background: #eee;
+  border: 1px solid #ddd;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#more, #closePopup {
+  border: none;
+  border-radius: 9px;
+  padding: 14px 20px;
+  margin: 5px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+#more {
+  background: #111;
+  color: white;
+}
+
+#closePopup {
+  background: #eee;
+  color: #222;
+}
+
+#counter {
+  color: #777;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<button id="close">×</button>
+
+<h1>Ceren_Oks</h1>
+<p class="subtitle">Eine Website voller OK.</p>
+
+<div id="wall"></div>
+
+<div id="overlay">
+  <div id="popup">
+    <h2>Willst du wirklich schließen?</h2>
+    <p>Hier sind noch ein paar OK für dich.</p>
+
+    <div id="popupContent"></div>
+
+    <button id="more">MEHR OK</button>
+    <p id="counter"></p>
+
+    <button id="closePopup">Fenster schließen</button>
+  </div>
+</div>
+
+<script>
+const wall = document.getElementById("wall");
+const overlay = document.getElementById("overlay");
+const popupContent = document.getElementById("popupContent");
+const counter = document.getElementById("counter");
+
+let total = 0;
+
+function addOK(container, amount, isPopup = false) {
+  for (let i = 0; i < amount; i++) {
+    const button = document.createElement("button");
+    button.textContent = "OK";
+    button.className = isPopup ? "popupOK" : "ok";
+
+    button.onclick = () => {
+      if (!isPopup) {
+        openPopup();
+      } else {
+        total++;
+        addOK(popupContent, 2, true);
+        updateCounter();
+      }
+    };
+
+    container.appendChild(button);
+  }
+
+  updateCounter();
+}
+
+function updateCounter() {
+  counter.textContent = "Bereits " + total + " OK produziert.";
+}
+
+function openPopup() {
+  overlay.style.display = "flex";
+  popupContent.innerHTML = "";
+  total++;
+  addOK(popupContent, 20, true);
+}
+
+document.getElementById("close").onclick = openPopup;
+
+document.getElementById("more").onclick = () => {
+  total++;
+  addOK(popupContent, 30, true);
+  updateCounter();
+};
+
+document.getElementById("closePopup").onclick = () => {
+  overlay.style.display = "none";
+  popupContent.innerHTML = "";
+  addOK(wall, 30);
+};
+
+overlay.onclick = (event) => {
+  if (event.target === overlay) {
+    overlay.style.display = "none";
+  }
+};
+
+// Startseite
+addOK(wall, 100);
+
+// Zusätzliche OKs alle paar Sekunden
+setInterval(() => {
+  if (wall.children.length < 300) {
+    addOK(wall, 5);
+  }
+}, 3000);
+</script>
+
+</body>
+</html>
