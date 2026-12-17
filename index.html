@@ -132,6 +132,46 @@ h1 {
   color: #777;
   font-size: 13px;
 }
+
+#backOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0,0,0,.7);
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+#backDialog {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  color: #111;
+  border-radius: 18px;
+  padding: 26px 22px;
+  text-align: center;
+  box-shadow: 0 15px 50px #0006;
+}
+#backStay {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #111;
+  color: #fff;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#backLeave {
+  display: inline-block;
+  margin-top: 18px;
+  color: #777;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
 </style>
 </head>
 
@@ -143,6 +183,16 @@ h1 {
 <p class="subtitle">Eine Website voller OK.</p>
 
 <div id="wall"></div>
+
+<div id="backOverlay" role="dialog" aria-modal="true" aria-labelledby="backTitle">
+  <div id="backDialog">
+    <h2 id="backTitle">Willst du wirklich gehen?</h2>
+    <p>Du kannst doch nicht einfach gehen. Hier ist noch ein OK für dich.</p>
+    <button id="backStay">OK</button>
+    <br>
+    <a id="backLeave" href="#">Website trotzdem verlassen</a>
+  </div>
+</div>
 
 <div id="overlay">
   <div id="popup">
@@ -218,6 +268,36 @@ overlay.onclick = (event) => {
     overlay.style.display = "none";
   }
 };
+
+// Zurück-Taste: einmalige Bestätigung anzeigen, aber Ausstieg ermöglichen.
+const backOverlay = document.getElementById("backOverlay");
+let allowBrowserBack = false;
+
+function addBackGuard() {
+  history.pushState({ cerenStay: true }, "", location.href);
+}
+
+addBackGuard();
+
+window.addEventListener("popstate", () => {
+  if (allowBrowserBack) return;
+
+  backOverlay.style.display = "flex";
+  // Einen Eintrag wieder einsetzen, damit die Seite nach "Zurück"
+  // sichtbar bleibt, bis die Person eine Auswahl trifft.
+  addBackGuard();
+});
+
+document.getElementById("backStay").addEventListener("click", () => {
+  backOverlay.style.display = "none";
+});
+
+document.getElementById("backLeave").addEventListener("click", (event) => {
+  event.preventDefault();
+  allowBrowserBack = true;
+  backOverlay.style.display = "none";
+  history.back();
+});
 
 // Startseite
 addOK(wall, 100);
