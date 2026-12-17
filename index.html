@@ -269,23 +269,25 @@ overlay.onclick = (event) => {
   }
 };
 
-// Zurück-Taste: einmalige Bestätigung anzeigen, aber Ausstieg ermöglichen.
+// iPhone-/Browser-Zurück-Navigation: mehrere Bestätigungsstufen.
 const backOverlay = document.getElementById("backOverlay");
 let allowBrowserBack = false;
+const GUARD_STEPS = 5;
 
-function addBackGuard() {
-  history.pushState({ cerenStay: true }, "", location.href);
+function refillBackHistory() {
+  for (let i = 0; i < GUARD_STEPS; i++) {
+    history.pushState({ cerenStay: true, step: i }, "", location.href);
+  }
 }
 
-addBackGuard();
+refillBackHistory();
 
 window.addEventListener("popstate", () => {
   if (allowBrowserBack) return;
 
   backOverlay.style.display = "flex";
-  // Einen Eintrag wieder einsetzen, damit die Seite nach "Zurück"
-  // sichtbar bleibt, bis die Person eine Auswahl trifft.
-  addBackGuard();
+  // Refill immediately so another Back attempt encounters the prompt again.
+  refillBackHistory();
 });
 
 document.getElementById("backStay").addEventListener("click", () => {
@@ -296,7 +298,7 @@ document.getElementById("backLeave").addEventListener("click", (event) => {
   event.preventDefault();
   allowBrowserBack = true;
   backOverlay.style.display = "none";
-  history.go(-2);
+  history.go(-GUARD_STEPS - 1);
 });
 
 // Startseite
